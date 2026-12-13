@@ -15,7 +15,6 @@ import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.net.Uri
 import android.os.Build
-import androidx.annotation.RequiresApi
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -25,6 +24,7 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,15 +32,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,8 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -100,7 +101,6 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.ReaderTheme
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
-import mihon.core.common.archive.ArchivePasswordException
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.PaperPageTexture
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
@@ -130,6 +130,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import mihon.core.common.archive.ArchivePasswordException
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
@@ -178,6 +179,7 @@ class ReaderActivity : BaseActivity() {
 
     private val readerPreferences = Injekt.get<ReaderPreferences>()
     private val preferences = Injekt.get<BasePreferences>()
+
     // SY -->
     private val syncPreferences = Injekt.get<SyncPreferences>()
     // SY <--
@@ -463,10 +465,85 @@ class ReaderActivity : BaseActivity() {
                     onShareCombined = viewModel::shareImages,
                     onSaveCombined = viewModel::saveImages,
                     hasExtraPage = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.extraPage != null,
+                    page = (state.dialog as ReaderViewModel.Dialog.PageActions).page,
+                    isTranslated = viewModel.isPageTranslated((state.dialog as ReaderViewModel.Dialog.PageActions).page),
+                    onTranslateChapter = viewModel::openTranslationSetup,
+                    onToggleTranslation = viewModel::toggleTranslation,
+                    onImportFont = viewModel::importTranslationFont,
                 )
             }
 
             // SY --> Komiho: 加密归档密码输入框
+            is ReaderViewModel.Dialog.TranslationSetup -> {
+                val setup = state.dialog as ReaderViewModel.Dialog.TranslationSetup
+                var server by remember(setup.page) { mutableStateOf(viewModel.translationServer()) }
+                var apiKey by remember(setup.page) { mutableStateOf("") }
+                AlertDialog(
+                    onDismissRequest = onDismissRequest,
+                    title = { Text(stringResource(SYMR.strings.reader_translate_chapter)) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedTextField(
+                                value = server,
+                                onValueChange = { server = it },
+                                label = { Text(stringResource(SYMR.strings.reader_translate_server)) },
+                                singleLine = true,
+                            )
+                            OutlinedTextField(
+                                value = apiKey,
+                                onValueChange = { apiKey = it },
+                                label = { Text(stringResource(SYMR.strings.reader_translate_api_key)) },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                            )
+                            Text(stringResource(SYMR.strings.reader_translate_privacy), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(SYMR.strings.reader_translate_font_note), style = MaterialTheme.typography.bodySmall)
+                            setup.error?.let { Text(stringResource(SYMR.strings.reader_translate_invalid_server), color = MaterialTheme.colorScheme.error) }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { viewModel.startChapterTranslation(setup.page, server, apiKey) }) {
+                            Text(stringResource(SYMR.strings.reader_translate_start))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = onDismissRequest) { Text(stringResource(MR.strings.action_cancel)) }
+                    },
+                )
+            }
+
+            is ReaderViewModel.Dialog.Translation -> {
+                val translation = state.dialog as ReaderViewModel.Dialog.Translation
+                AlertDialog(
+                    onDismissRequest = { if (translation.error != null) viewModel.closeDialog() },
+                    title = { Text(stringResource(SYMR.strings.reader_translate_chapter)) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (translation.error == null) {
+                                Text("${stringResource(SYMR.strings.reader_translate_progress)} ${translation.completed}/${translation.total}")
+                                LinearProgressIndicator(progress = { translation.completed.toFloat() / translation.total.coerceAtLeast(1) })
+                            } else if (translation.failed > 0) {
+                                Text("${translation.error} ${stringResource(SYMR.strings.reader_translate_failed)}", color = MaterialTheme.colorScheme.error)
+                            } else {
+                                Text(translation.error)
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        if (translation.error != null) {
+                            TextButton(onClick = viewModel::closeDialog) { Text(stringResource(MR.strings.action_ok)) }
+                        }
+                    },
+                    dismissButton = {
+                        if (translation.error == null) {
+                            TextButton(onClick = viewModel::cancelChapterTranslation) {
+                                Text(stringResource(SYMR.strings.reader_translate_cancel))
+                            }
+                        }
+                    },
+                )
+            }
+
             is ReaderViewModel.Dialog.ArchivePassword -> {
                 val wrongPassword = (state.dialog as ReaderViewModel.Dialog.ArchivePassword).wrongPassword
                 var password by remember { mutableStateOf("") }
@@ -1018,7 +1095,7 @@ class ReaderActivity : BaseActivity() {
      * 那类书每一跨首页的奇偶一致，现算值与手动值相同）：
      * - 锚点 = 当前跨页第一页 = currChapter.pages[requestedPage]（双页下 PagerViewer.onPageChange
      *   上报的就是 joinedItems[i].first，requestedPage 即它）；
-     * - shift = (requestedPage + 它之前的整页/孤立页数) % 2 != 0 —— 默认配对是 (0,1),(2,3)…（偶数页
+     * - shift = (requestedPage + 它之前的整页/孤立页数) % 2 != 0 —— 默认配对是 (0,1), (2,3)…（偶数页
      *   在跨页首位），shift 把配对整体错开一页，所以「有效序号为奇」时才需要 shift；整页/孤立页各自
      *   独占一跨，用计数补偿。
      *
@@ -1284,6 +1361,7 @@ class ReaderActivity : BaseActivity() {
     }
 
     // MihonSY -->
+
     /**
      * Called from the page holders the moment a [page]'s image finishes decoding
      * (page is Ready). Forwards to the auto-webtoon check so it runs immediately
@@ -1555,7 +1633,7 @@ class ReaderActivity : BaseActivity() {
                 .launchIn(lifecycleScope)
 
             // Komiho: 显示层滤镜的全部参数 —— 任一变化就重建 paint
-            //（灰度 / 反色 / 纸色 / 图像亮度 / 图像对比度）。
+            // （灰度 / 反色 / 纸色 / 图像亮度 / 图像对比度）。
             combine(
                 readerPreferences.grayscale.changes(),
                 readerPreferences.invertedColors.changes(),
@@ -1812,4 +1890,3 @@ half4 main(float2 coord) {
     return half4(half3(rgb), color.a);
 }
 """
-

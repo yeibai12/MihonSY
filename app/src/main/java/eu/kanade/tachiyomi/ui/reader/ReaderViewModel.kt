@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader
 
 import android.app.Application
+import android.graphics.Typeface
 import android.net.Uri
 import androidx.annotation.ColorInt
 import androidx.annotation.IntRange
@@ -39,13 +40,12 @@ import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
-import eu.kanade.tachiyomi.util.storage.CbzCrypto
-import mihon.core.common.archive.ArchivePasswordException
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.translation.MangaImageTranslator
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.util.chapter.removeDuplicates
 import eu.kanade.tachiyomi.util.editCover
 import eu.kanade.tachiyomi.util.lang.byteSize
 import eu.kanade.tachiyomi.util.lang.takeBytes
+import eu.kanade.tachiyomi.util.storage.CbzCrypto
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.DiskUtil.MAX_FILE_NAME_BYTES
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
@@ -79,8 +80,10 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import logcat.LogPriority
+import mihon.core.common.archive.ArchivePasswordException
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.storage.UniFileTempFileManager
 import tachiyomi.core.common.util.lang.launchIO
@@ -113,6 +116,8 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.isLocal
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import java.io.File
+import java.io.FileOutputStream
 import java.time.Instant
 import java.util.Collections
 import java.util.Date
@@ -163,6 +168,8 @@ class ReaderViewModel @JvmOverloads constructor(
 
     private val mutableState = MutableStateFlow(State())
     val state = mutableState.asStateFlow()
+
+    private var translationJob: kotlinx.coroutines.Job? = null
 
     // SY --> Komiho: 加密本密码输入：暂存待重载章节与起始页
     private var archivePasswordChapter: ReaderChapter? = null
@@ -1735,6 +1742,90 @@ class ReaderViewModel @JvmOverloads constructor(
         mutableState.update { it.copy(dialog = Dialog.PageActions(page, extraPage)) }
     }
 
+    fun openTranslationSetup(page: ReaderPage) {
+        mutableState.update { it.copy(dialog = Dialog.TranslationSetup(page)) }
+    }
+
+    fun translationServer(): String =
+        Injekt.get<Application>().getSharedPreferences("reader_translation", 0).getString("server", "").orEmpty()
+
+    private var translationApiKey: String = ""
+
+    fun startChapterTranslation(page: ReaderPage, server: String, apiKey: String) {
+        val uri = runCatching { Uri.parse(server.trim()) }.getOrNull()
+        val secureTransport = uri?.scheme == "https" ||
+            (uri?.scheme == "http" && uri.host in setOf("localhost", "127.0.0.1", "10.0.2.2"))
+        if (uri == null || uri.host.isNullOrBlank() || !secureTransport || uri.userInfo != null) {
+            mutableState.update { it.copy(dialog = Dialog.TranslationSetup(page, "reader_translate_invalid_server")) }
+            return
+        }
+        if (translationJob?.isActive == true) return
+        val normalizedServer = server.trim().trimEnd('/')
+        Injekt.get<Application>().getSharedPreferences("reader_translation", 0)
+            .edit().putString("server", normalizedServer).apply()
+        translationApiKey = apiKey
+        val chapter = page.chapter
+        val total = chapter.pages?.size ?: return
+        if (total == 0) return
+        mutableState.update { it.copy(dialog = Dialog.Translation(0, total)) }
+        translationJob = viewModelScope.launch {
+            try {
+                val result = MangaImageTranslator.translateChapter(
+                    Injekt.get<Application>(), chapter, normalizedServer, translationApiKey,
+                ) { progress ->
+                    mutableState.update { it.copy(dialog = Dialog.Translation(progress.completed, progress.total, progress.failed)) }
+                }
+                translationJob = null
+                if (result.completed > 0) eventChannel.send(Event.RecreateViewer)
+                mutableState.update {
+                    it.copy(dialog = if (result.failed > 0) Dialog.Translation(
+                        result.completed, result.total, result.failed,
+                        "${result.failed}/${result.total}",
+                    ) else null)
+                }
+            } catch (e: CancellationException) {
+                translationJob = null
+                mutableState.update { it.copy(dialog = null) }
+                viewModelScope.launchIO { eventChannel.send(Event.RecreateViewer) }
+            } catch (e: Exception) {
+                translationJob = null
+                mutableState.update { it.copy(dialog = Dialog.Translation(0, total, total, e.localizedMessage)) }
+            }
+        }
+    }
+
+    fun cancelChapterTranslation() {
+        translationJob?.cancel()
+        translationJob = null
+        mutableState.update { it.copy(dialog = null) }
+    }
+
+    fun toggleTranslation(page: ReaderPage) {
+        MangaImageTranslator.togglePage(page)
+        viewModelScope.launchIO { eventChannel.send(Event.RecreateViewer) }
+        closeDialog()
+    }
+
+    fun isPageTranslated(page: ReaderPage): Boolean = MangaImageTranslator.isTranslated(page)
+
+    fun importTranslationFont(uri: Uri) {
+        viewModelScope.launchIO {
+            val app = Injekt.get<Application>()
+            val target = File(app.filesDir, "translation-font.ttf")
+            val temporary = File(app.filesDir, "translation-font.tmp")
+            try {
+                app.contentResolver.openInputStream(uri)?.use { input -> FileOutputStream(temporary).use(input::copyTo) }
+                    ?: error("Font file could not be opened")
+                require(temporary.length() in 1..(32L * 1024 * 1024)) { "Font file is empty or too large" }
+                Typeface.createFromFile(temporary)
+                check(temporary.renameTo(target)) { "Could not save font" }
+            } catch (e: Exception) {
+                temporary.delete()
+                logcat { "Comic translation font import failed: ${e.message}" }
+            }
+        }
+    }
+
     fun openSettingsDialog() {
         mutableState.update { it.copy(dialog = Dialog.Settings) }
     }
@@ -2130,6 +2221,9 @@ class ReaderViewModel @JvmOverloads constructor(
             val page: ReaderPage/* SY --> */,
             val extraPage: ReaderPage? = null, /* SY <-- */
         ) : Dialog
+
+        data class TranslationSetup(val page: ReaderPage, val error: String? = null) : Dialog
+        data class Translation(val completed: Int, val total: Int, val failed: Int = 0, val error: String? = null) : Dialog
 
         // SY --> Komiho: 加密归档密码输入对话框
         data class ArchivePassword(

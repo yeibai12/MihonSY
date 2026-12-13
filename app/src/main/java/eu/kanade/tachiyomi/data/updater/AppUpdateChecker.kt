@@ -48,9 +48,9 @@ class AppUpdateChecker {
 val GITHUB_REPO: String by lazy {
     // SY -->
     if (isPreviewBuildType) {
-        "ruzhe85/MihonSY"
+        "yeibai12/MihonSY"
     } else {
-        "ruzhe85/MihonSY"
+        "yeibai12/MihonSY"
     }
     // SY <--
 }

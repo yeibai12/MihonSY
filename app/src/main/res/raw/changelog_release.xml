@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
+    <changelogversion versionName="1.5.0" changeDate="December 12,2026">
+        <changelogtext>[b]MihonSY 1.5.0 (14)[/b]</changelogtext>
+        <changelogtext>[b]新增[/b] 阅读器漫画翻译：整章日译中，擦字补底与译文嵌字</changelogtext>
+        <changelogtext>[b]优化[/b] 条漫长图分块识别，逐页保存翻译缓存，支持原图切换</changelogtext>
+        <changelogtext>[b]新增[/b] 可导入已获授权的方正黑体字体；页图留在本机，识别文字仅发送至自行配置的可信翻译服务</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.4.0" changeDate="November 22,2026">
         <changelogtext>[b]MihonSY 1.4.0 (13)[/b]</changelogtext>
         <changelogtext>[b]新增[/b] 图像亮度 / 对比度 / 伽马调节：阅读器滤镜新增亮度、对比度、伽马与自定义屏幕亮度调节</changelogtext>

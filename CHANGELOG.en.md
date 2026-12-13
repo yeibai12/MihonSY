@@ -6,6 +6,12 @@
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG.en.md)
 
+## v1.5.0 (MihonSY)
+
+### Added
+
+- **In-reader comic translation**: translate a whole chapter from Japanese to Chinese, clean and typeset the page images, tile long webtoon strips, cache results per page, and switch back to the originals. Import your own licensed FZHei font. Japanese OCR stays on-device. Page images are never uploaded; recognized text is sent only to a trusted translation server configured by the user.
+
 ## v1.4.0 (MihonSY)
 
 ### New

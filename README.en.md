@@ -4,9 +4,9 @@
 
 ![MihonSY](.github/readme-images/app-icon.png)
 
-**A manga reader based on [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), focused on image enhancement, an enhanced webtoon experience and multi-device sync**
+**A manga reader based on [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), focused on image enhancement, enhanced webtoon reading, comic translation and multi-device sync**
 
-Package `eu.kanade.mihonsy` ｜ Version 1.2.1 (11) ｜ Android 8.0+
+Package `eu.kanade.mihonsy` ｜ Version 1.5.0 (14) ｜ Android 8.0+
 
 [English](./README.en.md) | [中文](./README.md)
 
@@ -18,6 +18,7 @@ Package `eu.kanade.mihonsy` ｜ Version 1.2.1 (11) ｜ Android 8.0+
 
 MihonSY is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY). It keeps all upstream features and improves **image enhancement**, the **webtoon reading experience** and **multi-device sync**.
 
+- In-reader Japanese-to-Chinese comic translation with bubble cleanup, webtoon tiling, per-page cache and original/translated switching; users may import a properly licensed FZHei font. Page images stay on-device; Japanese OCR runs locally and its recognized text is sent only only to the translation server you configure.
 - On-device image enhancement: classic interpolation + AI upscaling (GPU / NPU)
 - Improved webtoon reading experience
 - WebDAV multi-device sync: library, progress, history, bookmarks and settings
@@ -76,7 +77,7 @@ MihonSY is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY). It
 
 ## ⚠️ Notes
 
-- The built-in updater checks the `ruzhe85/MihonSY` Releases (at most once per 3 days, auto-skips pre-releases).
+- The built-in updater checks the `yeibai12/MihonSY` Releases (at most once per 3 days, auto-skips pre-releases).
 - Multi-device sync: **only WebDAV** has the three real-time light channels for progress / history / bookmarks; Google Drive and SyncYomi only do full syncs.
 - Different package name from official TachiyomiSY, so they can coexist — but **keep their data separate** when backing up/restoring.
 - For personal learning and use only; respect manga copyright.

@@ -779,4 +779,23 @@
     <string name="pref_page_transitions_linear">Constant-speed animation</string>
     <string name="pref_page_transitions_v2">Ease-out animation</string>
     <string name="pref_page_transitions_v2_speed">Ease-out animation speed</string>
+
+    <!-- In-reader comic translation -->
+    <string name="reader_translate_chapter">Translate chapter</string>
+    <string name="reader_translate_page">Switch original / translated</string>
+    <string name="reader_translate_import_font">Import licensed font</string>
+    <string name="reader_translate_cancel">Cancel translation</string>
+    <string name="reader_translate_progress">Translating page</string>
+    <string name="reader_translate_done">Chapter translation finished</string>
+    <string name="reader_translate_font_note">Use your own properly licensed font file, such as FZHei. The app does not bundle commercial fonts.</string>
+
+    <!-- Translation endpoint and privacy -->
+    <string name="reader_translate_server">LibreTranslate-compatible server URL</string>
+    <string name="reader_translate_api_key">API key</string>
+    <string name="reader_translate_start">Start translation</string>
+    <string name="reader_translate_privacy">Japanese OCR runs on-device. Page images stay on-device; recognized text is sent only to the translation server URL you enter. Use a trusted, preferably self-hosted service.</string>
+    <string name="reader_translate_invalid_server">Use a valid HTTPS URL. Plain HTTP is allowed only for localhost.</string>
+    <string name="reader_translate_failed">pages could not be translated</string>
+    <string name="reader_translate_show_original">Show original page</string>
+    <string name="reader_translate_show_translated">Show translated page</string>
 </resources>

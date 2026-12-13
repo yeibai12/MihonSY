@@ -1,14 +1,19 @@
 package eu.kanade.presentation.reader
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
+import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.ActionButton
@@ -37,8 +43,16 @@ fun ReaderPageActionsDialog(
     onShareCombined: (copy: Boolean) -> Unit,
     onSaveCombined: () -> Unit,
     hasExtraPage: Boolean,
+    page: ReaderPage,
+    isTranslated: Boolean,
+    onTranslateChapter: (ReaderPage) -> Unit,
+    onToggleTranslation: (ReaderPage) -> Unit,
+    onImportFont: (Uri) -> Unit,
     // SY <--
 ) {
+    val fontPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImportFont(uri)
+    }
     var showSetCoverDialog by remember { mutableStateOf(false) }
     // SY -->
     // 本次「设置封面」的目标页：false = 第一页/当前页，true = 第二页。
@@ -199,6 +213,34 @@ fun ReaderPageActionsDialog(
                         },
                     )
                 }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            ) {
+                ActionButton(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(SYMR.strings.reader_translate_chapter),
+                    icon = Icons.Outlined.Translate,
+                    onClick = {
+                        onDismissRequest()
+                        onTranslateChapter(page)
+                    },
+                )
+                ActionButton(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(if (isTranslated) SYMR.strings.reader_translate_show_original else SYMR.strings.reader_translate_show_translated),
+                    icon = Icons.Outlined.Translate,
+                    onClick = {
+                        onDismissRequest()
+                        onToggleTranslation(page)
+                    },
+                )
+                ActionButton(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(SYMR.strings.reader_translate_import_font),
+                    icon = Icons.Outlined.FontDownload,
+                    onClick = { fontPicker.launch(arrayOf("font/ttf", "font/otf", "application/octet-stream")) },
+                )
             }
         }
     }

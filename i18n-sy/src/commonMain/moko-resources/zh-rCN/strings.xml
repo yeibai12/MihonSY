@@ -718,4 +718,23 @@
     <string name="pref_page_transitions_linear">匀速动画</string>
     <string name="pref_page_transitions_v2">缓出动画</string>
     <string name="pref_page_transitions_v2_speed">缓出动画速度</string>
+
+    <!-- In-reader comic translation -->
+    <string name="reader_translate_chapter">翻译本章</string>
+    <string name="reader_translate_page">切换原图 / 译图</string>
+    <string name="reader_translate_import_font">导入已获授权的字体</string>
+    <string name="reader_translate_cancel">取消翻译</string>
+    <string name="reader_translate_progress">正在翻译页面</string>
+    <string name="reader_translate_done">本章翻译完成</string>
+    <string name="reader_translate_font_note">可导入已获授权的字体文件（如方正黑体 FZHei）。应用不打包商业字体。</string>
+
+    <!-- Translation endpoint and privacy -->
+    <string name="reader_translate_server">兼容 LibreTranslate 的服务地址</string>
+    <string name="reader_translate_api_key">API 密钥（可选）</string>
+    <string name="reader_translate_start">开始翻译</string>
+    <string name="reader_translate_privacy">日文 OCR 在本机完成。页面图片不会上传；识别出的文字只发送到你填写的翻译服务地址。请使用可信、最好自建的服务。</string>
+    <string name="reader_translate_invalid_server">请使用 HTTPS 地址；仅 localhost 允许使用 HTTP。</string>
+    <string name="reader_translate_failed">页翻译失败</string>
+    <string name="reader_translate_show_original">显示原图</string>
+    <string name="reader_translate_show_translated">显示译图</string>
 </resources>

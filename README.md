@@ -4,9 +4,9 @@
 
 ![MihonSY](.github/readme-images/app-icon.png)
 
-**基于 TachiyomiSY 的漫画阅读器，主打图像增强、条漫阅读增强与多设备同步**
+**基于 TachiyomiSY 的漫画阅读器，主打图像增强、条漫阅读增强、漫画图片翻译与多设备同步**
 
-包名 `eu.kanade.mihonsy` ｜ 版本 1.2.1 (11) ｜ Android 8.0+
+包名 `eu.kanade.mihonsy` ｜ 版本 1.5.0 (14) ｜ Android 8.0+
 
 [中文](./README.md) | [English](./README.en.md)
 
@@ -29,6 +29,7 @@ MihonSY 是 [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) 的一个分
 
 ### 1. 图像增强
 
+- **阅读器内漫画翻译**：整章日译中，识别后擦字补底并嵌字；长条漫分块处理、逐页缓存，支持原图/译图切换。可导入自有授权的方正黑体（未随包提供）；页图留在本机；日文 OCR 本地完成，识别文字仅发送至用户自行配置的可信翻译服务。
 - **AI 超分（GPU）**：ncnn + Vulkan，内置 AnimeVideoMiniV18 / OmniMiniV2（默认）/ OmniTurboV15 三个模型，固定 2x。
 - **AI 超分（NPU）**：Qualcomm QNN / HTP 硬件加速。
 - **Lanczos3 / Catmull-Rom**：经典插值，支持 **1.5x / 2x / 2.5x / 3x** 四档倍率（native 分离卷积实现）。
@@ -81,7 +82,7 @@ MihonSY 是 [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) 的一个分
 
 ## ⚠️ 注意事项
 
-- 内置更新检查会访问 `ruzhe85/MihonSY` 的 Releases（最多每 3 天一次，自动忽略 pre-release）。
+- 内置更新检查会访问 `yeibai12/MihonSY` 的 Releases（最多每 3 天一次，自动忽略 pre-release）。
 - 多设备同步：**只有 WebDAV** 带进度 / 历史 / 书签三条实时小通道；Google Drive 与 SyncYomi 仅做全量同步。
 - 与官方 TachiyomiSY 包名不同，可共存，但**备份/恢复时注意区分数据**。
 - 仅个人学习使用，请遵守所读漫画的版权。
