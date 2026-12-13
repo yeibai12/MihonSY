@@ -1749,21 +1749,25 @@ class ReaderViewModel @JvmOverloads constructor(
     fun translationServer(): String =
         Injekt.get<Application>().getSharedPreferences("reader_translation", 0).getString("server", "").orEmpty()
 
-    private var translationApiKey: String = ""
+    fun translationModel(): String =
+        Injekt.get<Application>().getSharedPreferences("reader_translation", 0).getString("model", "").orEmpty()
 
-    fun startChapterTranslation(page: ReaderPage, server: String, apiKey: String) {
-        val uri = runCatching { Uri.parse(server.trim()) }.getOrNull()
-        val secureTransport = uri?.scheme == "https" ||
-            (uri?.scheme == "http" && uri.host in setOf("localhost", "127.0.0.1", "10.0.2.2"))
-        if (uri == null || uri.host.isNullOrBlank() || !secureTransport || uri.userInfo != null) {
+    fun startChapterTranslation(page: ReaderPage, server: String, model: String, apiKey: String) {
+        val normalizedServer = server.trim().trimEnd('/')
+        val uri = runCatching { Uri.parse(normalizedServer) }.getOrNull()
+        val scheme = uri?.scheme?.lowercase()
+        val secureTransport = scheme == "https" ||
+            (scheme == "http" && uri.host?.lowercase() in setOf("localhost", "127.0.0.1", "10.0.2.2"))
+        if (uri == null || uri.host.isNullOrBlank() || !secureTransport || uri.userInfo != null ||
+            !uri.encodedQuery.isNullOrBlank() || !uri.encodedFragment.isNullOrBlank() || model.isBlank()
+        ) {
             mutableState.update { it.copy(dialog = Dialog.TranslationSetup(page, "reader_translate_invalid_server")) }
             return
         }
         if (translationJob?.isActive == true) return
-        val normalizedServer = server.trim().trimEnd('/')
+        val normalizedModel = model.trim()
         Injekt.get<Application>().getSharedPreferences("reader_translation", 0)
-            .edit().putString("server", normalizedServer).apply()
-        translationApiKey = apiKey
+            .edit().putString("server", normalizedServer).putString("model", normalizedModel).apply()
         val chapter = page.chapter
         val total = chapter.pages?.size ?: return
         if (total == 0) return
@@ -1771,7 +1775,7 @@ class ReaderViewModel @JvmOverloads constructor(
         translationJob = viewModelScope.launch {
             try {
                 val result = MangaImageTranslator.translateChapter(
-                    Injekt.get<Application>(), chapter, normalizedServer, translationApiKey,
+                    Injekt.get<Application>(), chapter, normalizedServer, normalizedModel, apiKey,
                 ) { progress ->
                     mutableState.update { it.copy(dialog = Dialog.Translation(progress.completed, progress.total, progress.failed)) }
                 }

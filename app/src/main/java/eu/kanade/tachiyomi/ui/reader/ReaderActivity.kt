@@ -477,6 +477,7 @@ class ReaderActivity : BaseActivity() {
             is ReaderViewModel.Dialog.TranslationSetup -> {
                 val setup = state.dialog as ReaderViewModel.Dialog.TranslationSetup
                 var server by remember(setup.page) { mutableStateOf(viewModel.translationServer()) }
+                var model by remember(setup.page) { mutableStateOf(viewModel.translationModel()) }
                 var apiKey by remember(setup.page) { mutableStateOf("") }
                 AlertDialog(
                     onDismissRequest = onDismissRequest,
@@ -487,6 +488,12 @@ class ReaderActivity : BaseActivity() {
                                 value = server,
                                 onValueChange = { server = it },
                                 label = { Text(stringResource(SYMR.strings.reader_translate_server)) },
+                                singleLine = true,
+                            )
+                            OutlinedTextField(
+                                value = model,
+                                onValueChange = { model = it },
+                                label = { Text(stringResource(SYMR.strings.reader_translate_model)) },
                                 singleLine = true,
                             )
                             OutlinedTextField(
@@ -502,7 +509,7 @@ class ReaderActivity : BaseActivity() {
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { viewModel.startChapterTranslation(setup.page, server, apiKey) }) {
+                        TextButton(onClick = { viewModel.startChapterTranslation(setup.page, server, model, apiKey) }) {
                             Text(stringResource(SYMR.strings.reader_translate_start))
                         }
                     },

@@ -10,7 +10,7 @@
 
 ### Added
 
-- **In-reader comic translation**: translate a whole chapter from Japanese to Chinese, clean and typeset the page images, tile long webtoon strips, cache results per page, and switch back to the originals. Import your own licensed FZHei font. Japanese OCR stays on-device. Page images are never uploaded; recognized text is sent only to a trusted translation server configured by the user.
+- **In-reader comic translation**: translate a whole chapter from Japanese to Chinese, clean and typeset the page images, tile long webtoon strips, cache results per page, and switch back to the originals. Import your own licensed FZHei font. Japanese OCR stays on-device. Page images are never uploaded; recognized text is sent to the trusted OpenAI-compatible API relay configured by the user.
 
 ## v1.4.0 (MihonSY)
 

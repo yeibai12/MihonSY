@@ -790,11 +790,12 @@
     <string name="reader_translate_font_note">Use your own properly licensed font file, such as FZHei. The app does not bundle commercial fonts.</string>
 
     <!-- Translation endpoint and privacy -->
-    <string name="reader_translate_server">LibreTranslate-compatible server URL</string>
-    <string name="reader_translate_api_key">API key</string>
+    <string name="reader_translate_server">OpenAI-compatible API URL (base /v1 or full /chat/completions endpoint)</string>
+    <string name="reader_translate_model">Model ID (required; use your relay's model name)</string>
+    <string name="reader_translate_api_key">API key (optional; sent as Bearer token)</string>
     <string name="reader_translate_start">Start translation</string>
-    <string name="reader_translate_privacy">Japanese OCR runs on-device. Page images stay on-device; recognized text is sent only to the translation server URL you enter. Use a trusted, preferably self-hosted service.</string>
-    <string name="reader_translate_invalid_server">Use a valid HTTPS URL. Plain HTTP is allowed only for localhost.</string>
+    <string name="reader_translate_privacy">Japanese OCR runs on-device. Page images stay on-device; recognized text is sent to the OpenAI-compatible endpoint you enter. The API key is sent as a Bearer token and is not saved. Use a trusted relay.</string>
+    <string name="reader_translate_invalid_server">Enter a model ID and valid HTTPS API URL. HTTP is allowed only for localhost or the Android emulator host.</string>
     <string name="reader_translate_failed">pages could not be translated</string>
     <string name="reader_translate_show_original">Show original page</string>
     <string name="reader_translate_show_translated">Show translated page</string>
