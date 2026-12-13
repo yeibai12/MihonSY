@@ -18,7 +18,7 @@ Package `eu.kanade.mihonsy` ｜ Version 1.5.0 (14) ｜ Android 8.0+
 
 MihonSY is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY). It keeps all upstream features and improves **image enhancement**, the **webtoon reading experience** and **multi-device sync**.
 
-- In-reader Japanese-to-Chinese comic translation with bubble cleanup, webtoon tiling, per-page cache and original/translated switching; users may import a properly licensed FZHei font. Page images stay on-device; Japanese OCR runs locally and recognized text is sent to the OpenAI-compatible API relay you configure (URL, model ID and optional key; accepts a `/v1` base URL or full `/chat/completions` endpoint).
+- In-reader comic translation into Simplified Chinese. The model automatically identifies each OCR snippet’s source language, supporting English text in Korean webtoons (among others); pages are cleaned and typeset, with webtoon tiling, per-page cache and original/translated switching. Latin and Japanese OCR run locally. Users may import a properly licensed FZHei font. Page images stay on-device; only recognized text is sent to the OpenAI-compatible relay you configure (relay URL, model ID and optional key; accepts a `/v1` base URL or full `/chat/completions` endpoint).
 - On-device image enhancement: classic interpolation + AI upscaling (GPU / NPU)
 - Improved webtoon reading experience
 - WebDAV multi-device sync: library, progress, history, bookmarks and settings

@@ -304,6 +304,7 @@ dependencies {
     implementation(libs.image.decoder)
 
     implementation(libs.mlkit.japanese)
+    implementation(libs.mlkit.latin)
 
     // UI libraries
     implementation(libs.material)

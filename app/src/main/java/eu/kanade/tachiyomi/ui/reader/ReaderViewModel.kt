@@ -1777,14 +1777,15 @@ class ReaderViewModel @JvmOverloads constructor(
                 val result = MangaImageTranslator.translateChapter(
                     Injekt.get<Application>(), chapter, normalizedServer, normalizedModel, apiKey,
                 ) { progress ->
-                    mutableState.update { it.copy(dialog = Dialog.Translation(progress.completed, progress.total, progress.failed)) }
+                    mutableState.update {
+                        it.copy(dialog = Dialog.Translation(progress.completed, progress.total, progress.failed))
+                    }
                 }
                 translationJob = null
                 if (result.completed > 0) eventChannel.send(Event.RecreateViewer)
                 mutableState.update {
                     it.copy(dialog = if (result.failed > 0) Dialog.Translation(
-                        result.completed, result.total, result.failed,
-                        "${result.failed}/${result.total}",
+                        result.completed, result.total, result.failed, result.firstError,
                     ) else null)
                 }
             } catch (e: CancellationException) {

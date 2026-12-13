@@ -530,7 +530,11 @@ class ReaderActivity : BaseActivity() {
                                 Text("${stringResource(SYMR.strings.reader_translate_progress)} ${translation.completed}/${translation.total}")
                                 LinearProgressIndicator(progress = { translation.completed.toFloat() / translation.total.coerceAtLeast(1) })
                             } else if (translation.failed > 0) {
-                                Text("${translation.error} ${stringResource(SYMR.strings.reader_translate_failed)}", color = MaterialTheme.colorScheme.error)
+                                Text(
+                                    "${translation.failed}/${translation.total} ${stringResource(SYMR.strings.reader_translate_failed)}" +
+                                        (translation.error?.let { "\n$it" } ?: ""),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
                             } else {
                                 Text(translation.error)
                             }

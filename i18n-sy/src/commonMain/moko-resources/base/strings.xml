@@ -794,7 +794,7 @@
     <string name="reader_translate_model">Model ID (required; use your relay's model name)</string>
     <string name="reader_translate_api_key">API key (optional; sent as Bearer token)</string>
     <string name="reader_translate_start">Start translation</string>
-    <string name="reader_translate_privacy">Japanese OCR runs on-device. Page images stay on-device; recognized text is sent to the OpenAI-compatible endpoint you enter. The API key is sent as a Bearer token and is not saved. Use a trusted relay.</string>
+    <string name="reader_translate_privacy">Latin and Japanese OCR run on-device. Page images stay on-device; only recognized text is sent to the OpenAI-compatible endpoint you enter, and the model automatically identifies its source language. The API key is sent as a Bearer token and is not saved. Use a trusted relay.</string>
     <string name="reader_translate_invalid_server">Enter a model ID and valid HTTPS API URL. HTTP is allowed only for localhost or the Android emulator host.</string>
     <string name="reader_translate_failed">pages could not be translated</string>
     <string name="reader_translate_show_original">Show original page</string>

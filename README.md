@@ -29,7 +29,7 @@ MihonSY 是 [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) 的一个分
 
 ### 1. 图像增强
 
-- **阅读器内漫画翻译**：整章日译中，识别后擦字补底并嵌字；长条漫分块处理、逐页缓存，支持原图/译图切换。可导入自有授权的方正黑体（未随包提供）；页图留在本机；日文 OCR 本地完成，识别文字发送至用户自行配置的 OpenAI 兼容 API 中转站（填写中转站提供的 API 地址、模型 ID 与可选密钥；支持 `/v1` 基础地址或 `/chat/completions` 完整地址）。
+- **阅读器内漫画翻译**：整章翻译成简体中文，模型自动判断 OCR 文本的原文语言，适合英文版韩漫等；识别后擦字补底并嵌字，长条漫分块处理、逐页缓存，支持原图/译图切换。拉丁字母与日文 OCR 在本机完成；可导入自有授权的方正黑体（未随包提供）；页图留在本机，仅识别文字发送至用户自行配置的 OpenAI 兼容 API 中转站（填写中转站 API 地址、模型 ID 与可选密钥；支持 `/v1` 基础地址或 `/chat/completions` 完整地址）。
 - **AI 超分（GPU）**：ncnn + Vulkan，内置 AnimeVideoMiniV18 / OmniMiniV2（默认）/ OmniTurboV15 三个模型，固定 2x。
 - **AI 超分（NPU）**：Qualcomm QNN / HTP 硬件加速。
 - **Lanczos3 / Catmull-Rom**：经典插值，支持 **1.5x / 2x / 2.5x / 3x** 四档倍率（native 分离卷积实现）。
