@@ -42,8 +42,8 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
+import tachiyomi.presentation.core.components.material.listSurface
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.selectedBackground
 
 @Composable
 fun MangaChapterListItem(
@@ -94,7 +94,7 @@ fun MangaChapterListItem(
     ) {
         Row(
             modifier = modifier
-                .selectedBackground(selected)
+                .listSurface(selected = selected)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
@@ -131,7 +131,7 @@ fun MangaChapterListItem(
                     }
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textHeight = it.size.height },

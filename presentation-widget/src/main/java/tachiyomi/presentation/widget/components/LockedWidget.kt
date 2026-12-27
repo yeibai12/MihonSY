@@ -11,6 +11,7 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.padding
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
@@ -37,7 +38,8 @@ fun LockedWidget(
             text = stringResource(MR.strings.appwidget_unavailable_locked),
             style = TextStyle(
                 color = foreground,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             ),
         )

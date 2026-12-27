@@ -3,12 +3,12 @@ package eu.kanade.presentation.manga.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.sy.SYMR
-import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -21,7 +21,7 @@ fun MangaInfoButtons(
     if (showRecommendsButton || showMergeWithAnotherButton) {
         Column(Modifier.fillMaxWidth()) {
             if (showMergeWithAnotherButton) {
-                Button(
+                FilledTonalButton(
                     onClick = onMergeWithAnotherClicked,
                     Modifier
                         .fillMaxWidth()
@@ -31,7 +31,7 @@ fun MangaInfoButtons(
                 }
             }
             if (showRecommendsButton) {
-                Button(
+                FilledTonalButton(
                     onClick = onRecommendClicked,
                     Modifier
                         .fillMaxWidth()

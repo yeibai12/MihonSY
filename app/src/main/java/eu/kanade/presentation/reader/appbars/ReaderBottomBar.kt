@@ -1,17 +1,23 @@
 package eu.kanade.presentation.reader.appbars
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import eu.kanade.tachiyomi.R
@@ -49,6 +55,7 @@ fun ReaderBottomBar(
 ) {
     Row(
         modifier = modifier
+            .horizontalScroll(rememberScrollState())
             .pointerInput(Unit) {},
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
@@ -114,7 +121,12 @@ fun ReaderBottomBar(
             else -> ReaderBottomButton.CropBordersPager
         }
         if (cropBorders.isIn(enabledButtons)) {
-            IconButton(onClick = onClickCropBorder) {
+            IconButton(
+                onClick = onClickCropBorder,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = if (cropEnabled) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                ),
+            ) {
                 Icon(
                     painter = painterResource(
                         if (cropEnabled) R.drawable.ic_crop_24dp else R.drawable.ic_crop_off_24dp,
@@ -146,7 +158,7 @@ fun ReaderBottomBar(
             }
         }
 
-        IconButton(onClick = onClickSettings) {
+        FilledTonalIconButton(onClick = onClickSettings, shapes = IconButtonDefaults.shapes()) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
                 contentDescription = stringResource(MR.strings.action_settings),

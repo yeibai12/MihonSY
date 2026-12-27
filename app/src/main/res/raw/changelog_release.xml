@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
+    <changelogversion versionName="1.5.0" changeDate="December 27,2026">
+        <changelogtext>[b]MihonSY 1.5.0 (14)[/b]</changelogtext>
+        <changelogtext>[b]全新界面[/b] Material 3 Expressive 导航、主题、动效、分组设置和底部面板</changelogtext>
+        <changelogtext>[b]书架[/b] 自动列数的紧凑网格支持横滑续读卡片、错落封面与长按多选</changelogtext>
+        <changelogtext>[b]阅读[/b] 封面过渡到详情页，波浪进度显示已读章节，阅读工具栏与页码同步更新</changelogtext>
+        <changelogtext>[b]更新[/b] 此版本通过 yeibai12/MihonSY 获取更新</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.4.0" changeDate="November 22,2026">
         <changelogtext>[b]MihonSY 1.4.0 (13)[/b]</changelogtext>
         <changelogtext>[b]新增[/b] 图像亮度 / 对比度 / 伽马调节：阅读器滤镜新增亮度、对比度、伽马与自定义屏幕亮度调节</changelogtext>

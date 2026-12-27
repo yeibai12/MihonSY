@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.presentation.core.components.material.listSurface
 import tachiyomi.presentation.core.components.material.padding
 
 @Composable
@@ -29,8 +30,9 @@ fun BaseMangaListItem(
 ) {
     Row(
         modifier = modifier
+            .listSurface()
             .clickable(onClick = onClickItem)
-            .height(56.dp)
+            .height(68.dp)
             .padding(horizontal = MaterialTheme.padding.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -58,7 +60,7 @@ private val defaultContent: @Composable RowScope.(Manga) -> Unit = {
                 .padding(start = MaterialTheme.padding.medium),
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.titleSmall,
         )
     }
 }

@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.about
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +42,7 @@ fun WhatsNewDialog(onDismissRequest: () -> Unit) {
         onDismissRequest = onDismissRequest,
         confirmButton = {
             TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
+                Text(text = stringResource(MR.strings.action_close))
             }
         },
         title = {
@@ -67,12 +68,17 @@ fun WhatsNewDialog(onDismissRequest: () -> Unit) {
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         items(changelog.orEmpty()) { changelog ->
-                            Column(Modifier.fillMaxWidth()) {
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.large)
+                                    .padding(16.dp),
+                            ) {
                                 Text(
                                     text = stringResource(SYMR.strings.changelog_version, changelog.version),
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.titleMedium,
                                 )
                                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                                 Column(

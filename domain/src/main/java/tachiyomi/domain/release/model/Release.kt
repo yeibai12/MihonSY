@@ -16,8 +16,10 @@ data class Release(
      * Get download link of latest release from the assets.
      * @return download link of latest release.
      */
-    fun getDownloadLink(): String {
-        val apkVariant = when (Build.SUPPORTED_ABIS[0]) {
+    fun getDownloadLink(): String = getDownloadLink(Build.SUPPORTED_ABIS.firstOrNull())
+
+    internal fun getDownloadLink(abi: String?): String {
+        val apkVariant = when (abi) {
             "arm64-v8a" -> "-arm64-v8a"
             "armeabi-v7a" -> "-armeabi-v7a"
             "x86" -> "-x86"
@@ -28,8 +30,9 @@ data class Release(
         // SY -->
         // MihonSY: assets are named "mihonsy-{version}-{abi}.apk", not upstream's
         // "TachiyomiSY-{abi}-*.apk" — match on the ABI suffix and fall back to the
-        // first APK asset (the universal build) if nothing matches.
-        return assets.firstOrNull { it.endsWith("$apkVariant.apk") }
+        // universal APK on devices for which there is no dedicated build.
+        return assets.firstOrNull { apkVariant.isNotEmpty() && it.endsWith("$apkVariant.apk") }
+            ?: assets.firstOrNull { it.endsWith("-universal.apk") }
             ?: assets.firstOrNull { it.endsWith(".apk") }
             ?: assets[0]
         // SY <--

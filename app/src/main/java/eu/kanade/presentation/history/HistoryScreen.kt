@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -74,6 +75,7 @@ fun HistoryScreen(
                     MR.strings.information_no_recent_manga
                 }
                 EmptyScreen(
+                    icon = Icons.Outlined.History,
                     stringRes = msg,
                     modifier = Modifier.padding(contentPadding),
                 )

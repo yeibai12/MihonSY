@@ -3,8 +3,9 @@ package eu.kanade.presentation.history.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -22,11 +23,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.ReadingProgress
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.presentation.util.formatChapterNumber
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.listSurface
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -43,13 +46,14 @@ fun HistoryItem(
 ) {
     Row(
         modifier = modifier
+            .listSurface()
             .clickable(onClick = onClickResume)
-            .height(HistoryItemHeight)
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+            .heightIn(min = HistoryItemHeight)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MangaCover.Book(
-            modifier = Modifier.fillMaxHeight(),
+            modifier = Modifier.height(76.dp),
             data = history.coverData,
             onClick = onClickCover,
         )
@@ -58,10 +62,12 @@ fun HistoryItem(
                 .weight(1f)
                 .padding(start = MaterialTheme.padding.medium, end = MaterialTheme.padding.small),
         ) {
-            val textStyle = MaterialTheme.typography.bodyMedium
+            val textStyle = MaterialTheme.typography.bodySmall
             Text(
                 text = history.title,
                 fontWeight = FontWeight.SemiBold,
+                fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                lineHeight = MaterialTheme.typography.titleMedium.lineHeight,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = textStyle,
@@ -95,7 +101,17 @@ fun HistoryItem(
                 text = subtitle,
                 modifier = Modifier.padding(top = 4.dp),
                 style = textStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (totalPages != null && totalPages > 0) {
+                Spacer(Modifier.height(6.dp))
+                ReadingProgress(
+                    read = if (history.chapterRead) totalPages.toLong() else history.lastPageRead + 1,
+                    total = totalPages.toLong(),
+                )
+            }
             // SY <--
         }
 

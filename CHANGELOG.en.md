@@ -1,10 +1,19 @@
 # MihonSY Changelog
 
 > MihonSY is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY).
-> Versioning is managed independently (restarted from 1.0.0). The update checker is
-> removed — do not confuse it with the official TachiyomiSY.
+> Versioning is managed independently (restarted from 1.0.0). This fork checks its own GitHub releases for updates.
 
 [中文](./CHANGELOG.md) | [English](./CHANGELOG.en.md)
+
+## v1.5.0 · Material 3 Expressive
+
+- **Library** Choose Compact grid and automatic columns to swipe through up to five recently read, unfinished titles in the current category. Phone layouts mix two- and three-cover rows. Fixed columns, list view and cover-only mode remain available.
+- **Series** A cover moves from the compact grid into the details screen. A wavy progress bar counts completed chapters. Start or resume reading directly from the card on phones.
+- **Reader** Page numbers roll when you turn the page. The horizontal page slider and shortcuts share a floating panel. History shows page progress.
+- **Navigation and settings** The indicator slides between destinations. Wide screens use a rail. More groups reading modes and tools, and settings use color-coded icons.
+- **Updates** This build checks `yeibai12/MihonSY` for updates and prefers the universal APK when a matching architecture is unavailable.
+
+**Signing** This fork uses its own signing key. If you have a differently signed build with the same package name, export and verify a backup before migrating.
 
 ## v1.4.0 (MihonSY)
 

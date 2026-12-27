@@ -42,24 +42,24 @@ fun Screen.sourcesTab(
             true -> MR.strings.label_sources
             false -> SYMR.strings.find_in_another_source
         },
-        actions = listOf(
-            AppBar.Action(
-                title = stringResource(MR.strings.action_global_search),
-                icon = Icons.Outlined.TravelExplore,
-                onClick = { navigator.push(GlobalSearchScreen(smartSearchConfig?.origTitle ?: "")) },
-            ),
-        ).let {
-            when (smartSearchConfig) {
-                null -> {
-                    it.plus(
-                        AppBar.Action(
-                            title = stringResource(MR.strings.action_filter),
-                            icon = Icons.Outlined.FilterList,
-                            onClick = { navigator.push(SourcesFilterScreen()) },
-                        ),
-                    )
-                }
-                else -> it
+        actions = buildList {
+            if (state.isEmpty || state.isLoading) {
+                add(
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_global_search),
+                        icon = Icons.Outlined.TravelExplore,
+                        onClick = { navigator.push(GlobalSearchScreen(smartSearchConfig?.origTitle ?: "")) },
+                    ),
+                )
+            }
+            if (smartSearchConfig == null) {
+                add(
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_filter),
+                        icon = Icons.Outlined.FilterList,
+                        onClick = { navigator.push(SourcesFilterScreen()) },
+                    ),
+                )
             }
         },
         // SY <--
@@ -67,6 +67,7 @@ fun Screen.sourcesTab(
             SourcesScreen(
                 state = state,
                 contentPadding = contentPadding,
+                onGlobalSearch = { navigator.push(GlobalSearchScreen(smartSearchConfig?.origTitle ?: "")) },
                 onClickItem = { source, listing ->
                     // SY -->
                     val screen = when {

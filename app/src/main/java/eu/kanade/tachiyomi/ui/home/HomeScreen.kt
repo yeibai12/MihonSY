@@ -3,20 +3,31 @@ package eu.kanade.tachiyomi.ui.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -25,10 +36,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -55,8 +74,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.NavigationBar
@@ -71,9 +88,6 @@ object HomeScreen : Screen() {
     private val librarySearchEvent = Channel<String>()
     private val openTabEvent = Channel<Tab>()
     private val showBottomNavEvent = Channel<Boolean>()
-
-    @Suppress("ConstPropertyName")
-    private const val TabFadeDuration = 200
 
     @Suppress("ConstPropertyName")
     private const val TabNavigatorKey = "HomeTabs"
@@ -130,14 +144,12 @@ object HomeScreen : Screen() {
                                 enter = expandVertically(),
                                 exit = shrinkVertically(),
                             ) {
-                                NavigationBar {
-                                    TABS
-                                        // SY -->
-                                        .fastFilter { it.isEnabled() }
-                                        // SY <--
-                                        .fastForEach {
-                                            NavigationBarItem(it/* SY --> */, alwaysShowLabel/* SY <-- */)
-                                        }
+                                val destinations = TABS.fastFilter { it.isEnabled() }
+                                NavigationBar(
+                                    selectedIndex = destinations.indexOf(tabNavigator.current),
+                                    itemCount = destinations.size,
+                                ) {
+                                    destinations.fastForEach { NavigationBarItem(it, alwaysShowLabel) }
                                 }
                             }
                         }
@@ -149,11 +161,16 @@ object HomeScreen : Screen() {
                             .padding(contentPadding)
                             .consumeWindowInsets(contentPadding),
                     ) {
+                        val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+                        val fade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                         AnimatedContent(
                             targetState = tabNavigator.current,
                             transitionSpec = {
-                                materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration) togetherWith
-                                    materialFadeThroughOut(durationMillis = TabFadeDuration)
+                                val forward = TABS.indexOf(targetState) > TABS.indexOf(initialState)
+                                val direction = if (forward != rtl) 1 else -1
+                                (slideInHorizontally(slide) { direction * it / 5 } + fadeIn()) togetherWith
+                                    (slideOutHorizontally(slide) { -direction * it / 6 } + fadeOut(fade))
                             },
                             label = "tabContent",
                         ) {
@@ -216,26 +233,59 @@ object HomeScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
         val selected = tabNavigator.current::class == tab::class
-        NavigationBarItem(
-            selected = selected,
-            onClick = {
-                if (!selected) {
-                    tabNavigator.current = tab
-                } else {
-                    scope.launch { tab.onReselect(navigator) }
+        val colors = MaterialTheme.colorScheme
+        val tint by animateColorAsState(
+            if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+            label = "destinationColor",
+        )
+        val scale by animateFloatAsState(
+            if (selected) 1.1f else 0.92f,
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            label = "destinationIcon",
+        )
+        val showLabel = selected || alwaysShowLabel
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clip(MaterialTheme.shapes.large)
+                .selectable(
+                    selected = selected,
+                    role = Role.Tab,
+                    onClick = {
+                        if (selected) {
+                            scope.launch { tab.onReselect(navigator) }
+                        } else {
+                            tabNavigator.current = tab
+                        }
+                    },
+                )
+                .heightIn(min = if (alwaysShowLabel) 54.dp else 48.dp)
+                .padding(vertical = 3.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier.graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            ) {
+                CompositionLocalProvider(LocalContentColor provides tint) {
+                    NavigationIconItem(tab, hasLabel = showLabel)
                 }
-            },
-            icon = { NavigationIconItem(tab) },
-            label = {
+            }
+            AnimatedVisibility(visible = showLabel) {
                 Text(
                     text = tab.options.title,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = tint,
+                    modifier = Modifier.padding(top = 2.dp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            },
-            alwaysShowLabel = /* SY --> */alwaysShowLabel, /* SY <-- */
-        )
+            }
+        }
     }
 
     @Composable
@@ -246,6 +296,11 @@ object HomeScreen : Screen() {
         val selected = tabNavigator.current::class == tab::class
         NavigationRailItem(
             selected = selected,
+            colors = NavigationRailItemDefaults.colors(
+                indicatorColor = MaterialTheme.colorScheme.primary,
+                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+            ),
             onClick = {
                 if (!selected) {
                     tabNavigator.current = tab
@@ -253,7 +308,7 @@ object HomeScreen : Screen() {
                     scope.launch { tab.onReselect(navigator) }
                 }
             },
-            icon = { NavigationIconItem(tab) },
+            icon = { NavigationIconItem(tab, hasLabel = alwaysShowLabel || selected) },
             label = {
                 Text(
                     text = tab.options.title,
@@ -267,7 +322,7 @@ object HomeScreen : Screen() {
     }
 
     @Composable
-    private fun NavigationIconItem(tab: eu.kanade.presentation.util.Tab) {
+    private fun NavigationIconItem(tab: eu.kanade.presentation.util.Tab, hasLabel: Boolean) {
         BadgedBox(
             badge = {
                 when {
@@ -319,7 +374,7 @@ object HomeScreen : Screen() {
         ) {
             Icon(
                 painter = tab.options.icon!!,
-                contentDescription = tab.options.title,
+                contentDescription = if (hasLabel) null else tab.options.title,
             )
         }
     }

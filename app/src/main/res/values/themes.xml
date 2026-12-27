@@ -77,7 +77,10 @@
         <item name="chipTextColor">?android:attr/textColorPrimary</item>
         <item name="chipBackgroundColor">?android:attr/divider</item>
 
-        <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MihonSY.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MihonSY.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MihonSY.Large</item>
+        <item name="textInputStyle">@style/Widget.MihonSY.Input</item>
         <item name="appBarLayoutStyle">@style/Widget.Material3.AppBarLayout</item>
         <item name="toolbarStyle">@style/Widget.Material3.Toolbar.Surface</item>
         <item name="switchStyle">@style/Widget.Tachiyomi.Switch</item>

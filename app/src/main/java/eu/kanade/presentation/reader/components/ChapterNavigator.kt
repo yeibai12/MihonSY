@@ -24,7 +24,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalSlider
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -109,11 +108,11 @@ fun ChapterNavigator(
     val mainAxisPadding = if (isTabletUi) 24.dp else 8.dp
 
     // Match with toolbar background color set in ReaderActivity
-    val backgroundColor = MaterialTheme.colorScheme
-        .surfaceColorAtElevation(3.dp)
+    val backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh
         .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
     val buttonColor = IconButtonDefaults.filledIconButtonColors(
-        containerColor = backgroundColor,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         disabledContainerColor = backgroundColor,
     )
 
@@ -131,7 +130,7 @@ fun ChapterNavigator(
             totalPages = totalPages,
             interactionSource = interactionSource,
             mainAxisPadding = mainAxisPadding,
-            backgroundColor = backgroundColor,
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
             buttonColor = buttonColor,
             modifier = modifier,
         )
@@ -187,6 +186,7 @@ fun HorizontalChapterNavigator(
                 enabled = if (isRtl) enabledNext else enabledPrevious,
                 onClick = if (isRtl) onNextChapter else onPreviousChapter,
                 colors = buttonColor,
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SkipPrevious,
@@ -203,7 +203,7 @@ fun HorizontalChapterNavigator(
                             .weight(1f)
                             .clip(RoundedCornerShape(24.dp))
                             .background(backgroundColor)
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         // Komiho（对齐上游 TachiyomiSY 68559e3b25）: 页码文本从「1」变成
@@ -211,9 +211,10 @@ fun HorizontalChapterNavigator(
                         // 用一条同样长度的透明文本占位，把宽度钉在最大值上。
                         Box(contentAlignment = Alignment.CenterEnd) {
                             // SY -->
-                            Text(text = currentPageText)
+                            Text(text = currentPageText, style = MaterialTheme.typography.labelLarge)
                             // 占满长度：双页形态（含 '-'）预留「总页数-总页数」的宽度
                             Text(
+                                style = MaterialTheme.typography.labelLarge,
                                 text = if ('-' in currentPageText) "$totalPages-$totalPages" else totalPages.toString(),
                                 color = Color.Transparent,
                             )
@@ -228,7 +229,7 @@ fun HorizontalChapterNavigator(
                             interactionSource = interactionSource,
                         )
 
-                        Text(text = totalPages.toString())
+                        Text(text = totalPages.toString(), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             } else {
@@ -239,6 +240,7 @@ fun HorizontalChapterNavigator(
                 enabled = if (isRtl) enabledPrevious else enabledNext,
                 onClick = if (isRtl) onPreviousChapter else onNextChapter,
                 colors = buttonColor,
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SkipNext,
@@ -278,6 +280,7 @@ fun VerticalChapterNavigator(
             enabled = enabledPrevious,
             onClick = onPreviousChapter,
             colors = buttonColor,
+            shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(
                 imageVector = Icons.Outlined.SkipPrevious,
@@ -296,7 +299,7 @@ fun VerticalChapterNavigator(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // SY -->
-                Text(text = currentPageText)
+                Text(text = currentPageText, style = MaterialTheme.typography.labelLarge)
                 // SY <--
 
                 VerticalSlider(
@@ -307,7 +310,7 @@ fun VerticalChapterNavigator(
                     interactionSource = interactionSource,
                 )
 
-                Text(text = totalPages.toString())
+                Text(text = totalPages.toString(), style = MaterialTheme.typography.labelLarge)
             }
         } else {
             Spacer(Modifier.weight(1f))
@@ -317,6 +320,7 @@ fun VerticalChapterNavigator(
             enabled = enabledNext,
             onClick = onNextChapter,
             colors = buttonColor,
+            shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(
                 imageVector = Icons.Outlined.SkipNext,

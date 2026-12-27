@@ -24,8 +24,8 @@ enum class MangaCover(val ratio: Float) {
     operator fun invoke(
         data: Any?,
         modifier: Modifier = Modifier,
-        contentDescription: String = "",
-        shape: Shape = MaterialTheme.shapes.extraSmall,
+        contentDescription: String? = null,
+        shape: Shape = MaterialTheme.shapes.small,
         onClick: (() -> Unit)? = null,
     ) {
         AsyncImage(

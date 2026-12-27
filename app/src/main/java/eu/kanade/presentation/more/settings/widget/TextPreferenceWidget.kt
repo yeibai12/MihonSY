@@ -17,8 +17,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
-import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
 fun TextPreferenceWidget(
@@ -26,7 +26,8 @@ fun TextPreferenceWidget(
     title: String? = null,
     subtitle: CharSequence? = null,
     icon: ImageVector? = null,
-    iconTint: Color = MaterialTheme.colorScheme.primary,
+    iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    iconBackground: Color = MaterialTheme.colorScheme.primaryContainer,
     widget: @Composable (() -> Unit)? = null,
     onPreferenceClick: (() -> Unit)? = null,
 ) {
@@ -41,7 +42,8 @@ fun TextPreferenceWidget(
                         text = subtitle,
                         modifier = Modifier
                             .padding(horizontal = PrefsHorizontalPadding)
-                            .secondaryItemAlpha(),
+                            .padding(top = 2.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 10,
                     )
@@ -51,7 +53,8 @@ fun TextPreferenceWidget(
                         text = subtitle.toString(),
                         modifier = Modifier
                             .padding(horizontal = PrefsHorizontalPadding)
-                            .secondaryItemAlpha(),
+                            .padding(top = 2.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 10,
                     )
@@ -73,6 +76,7 @@ fun TextPreferenceWidget(
         },
         onClick = onPreferenceClick,
         widget = widget,
+        iconBackground = iconBackground,
     )
 }
 

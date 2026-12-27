@@ -416,6 +416,9 @@ private fun MangaScreenSmallImpl(
             val isFABVisible = remember(chapters) {
                 chapters.fastAny { !it.chapter.read } && !isAnySelected
             }
+            val passedHeader by remember {
+                derivedStateOf { chapterListState.firstVisibleItemIndex > 0 }
+            }
             SmallExtendedFloatingActionButton(
                 text = {
                     // Komiho: 「继续」的判据必须与点击行为一致 —— 点击是「有阅读历史就续读历史章」，
@@ -432,7 +435,7 @@ private fun MangaScreenSmallImpl(
                 onClick = onContinueReading,
                 expanded = chapterListState.shouldExpandFAB(),
                 modifier = Modifier.animateFloatingActionButton(
-                    visible = isFABVisible,
+                    visible = isFABVisible && passedHeader,
                     alignment = Alignment.BottomEnd,
                 ),
             )
@@ -468,6 +471,7 @@ private fun MangaScreenSmallImpl(
                         MangaInfoBox(
                             isTabletUi = false,
                             appBarPadding = topPadding,
+                            scrollOffset = { chapterListState.firstVisibleItemScrollOffset },
                             manga = state.manga,
                             sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
                             isStubSource = remember { state.source is StubSource },
@@ -494,6 +498,10 @@ private fun MangaScreenSmallImpl(
                             // SY -->
                             onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
                             // SY <--
+                        )
+                        ChapterProgress(
+                            state = state,
+                            onRead = onContinueReading.takeIf { !isAnySelected && chapters.fastAny { !it.chapter.read } },
                         )
                     }
 
@@ -803,6 +811,7 @@ fun MangaScreenLargeImpl(
                             onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
                             // SY <--
                         )
+                        ChapterProgress(state = state, onRead = null)
                         // SY -->
                         metadataDescription?.invoke(
                             state,

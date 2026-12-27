@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,15 +31,16 @@ import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.tachiyomi.ui.bookmarks.BookmarksScreenModel
 import eu.kanade.tachiyomi.util.lang.toTimestampString
 import tachiyomi.domain.chapter.model.BookmarkItem
-import tachiyomi.domain.manga.model.MangaCover as MangaCoverData
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.material.listSurface
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import java.util.Date
+import tachiyomi.domain.manga.model.MangaCover as MangaCoverData
 
 private val BookmarkItemHeight = 96.dp
 
@@ -67,6 +69,7 @@ fun BookmarksScreen(
             LoadingScreen(Modifier.padding(contentPadding))
         } else if (bookmarks.isEmpty()) {
             EmptyScreen(
+                icon = Icons.Outlined.Bookmarks,
                 stringRes = if (!state.searchQuery.isNullOrEmpty()) {
                     MR.strings.no_results_found
                 } else {
@@ -119,9 +122,10 @@ private fun BookmarkItemRow(
 ) {
     Row(
         modifier = modifier
+            .listSurface()
             .clickable(onClick = onClick)
             .height(BookmarkItemHeight)
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MangaCover.Book(
@@ -140,10 +144,12 @@ private fun BookmarkItemRow(
                 .weight(1f)
                 .padding(start = MaterialTheme.padding.medium, end = MaterialTheme.padding.small),
         ) {
-            val textStyle = MaterialTheme.typography.bodyMedium
+            val textStyle = MaterialTheme.typography.bodySmall
             Text(
                 text = bookmark.mangaTitle,
                 fontWeight = FontWeight.SemiBold,
+                fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                lineHeight = MaterialTheme.typography.titleMedium.lineHeight,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = textStyle,

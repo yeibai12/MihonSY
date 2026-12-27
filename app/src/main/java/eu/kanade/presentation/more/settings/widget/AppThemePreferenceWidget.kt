@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.settings.widget
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,6 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
@@ -86,8 +89,8 @@ private fun AppThemesList(
         ) { appTheme ->
             Column(
                 modifier = Modifier
-                    .width(114.dp)
-                    .padding(top = 8.dp),
+                    .width(92.dp)
+                    .padding(top = 2.dp),
             ) {
                 TachiyomiTheme(
                     appTheme = appTheme,
@@ -95,6 +98,7 @@ private fun AppThemesList(
                 ) {
                     AppThemePreviewItem(
                         selected = currentTheme == appTheme,
+                        label = stringResource(appTheme.titleRes!!),
                         onClick = {
                             onItemClick(appTheme)
                             (context as? Activity)?.let { ActivityCompat.recreate(it) }
@@ -111,7 +115,7 @@ private fun AppThemesList(
                         .secondaryItemAlpha(),
                     textAlign = TextAlign.Center,
                     maxLines = 2,
-                    minLines = 2,
+                    minLines = 1,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -123,30 +127,32 @@ private fun AppThemesList(
 fun AppThemePreviewItem(
     selected: Boolean,
     onClick: () -> Unit,
+    label: String? = null,
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(9f / 16f)
+            .aspectRatio(0.7f)
             .border(
-                width = 4.dp,
+                width = if (selected) 3.dp else 1.dp,
                 color = if (selected) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     DividerDefaults.color
                 },
-                shape = RoundedCornerShape(17.dp),
+                shape = MaterialTheme.shapes.large,
             )
             .padding(4.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.background)
-            .clickable(onClick = onClick),
+            .semantics { if (label != null) contentDescription = label }
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
         // App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(40.dp)
+                .height(32.dp)
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -178,12 +184,12 @@ fun AppThemePreviewItem(
         // Cover
         Box(
             modifier = Modifier
-                .padding(start = 8.dp, top = 2.dp)
+                .padding(start = 8.dp)
                 .background(
                     color = DividerDefaults.color,
                     shape = MaterialTheme.shapes.small,
                 )
-                .fillMaxWidth(0.5f)
+                .fillMaxWidth(0.44f)
                 .aspectRatio(MangaCover.Book.ratio),
         ) {
             Row(
@@ -215,18 +221,20 @@ fun AppThemePreviewItem(
             contentAlignment = Alignment.BottomCenter,
         ) {
             Surface(
+                modifier = Modifier.padding(5.dp),
+                shape = CircleShape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 Row(
                     modifier = Modifier
-                        .height(32.dp)
+                        .height(24.dp)
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(17.dp)
+                            .size(12.dp)
                             .background(
                                 color = MaterialTheme.colorScheme.primary,
                                 shape = CircleShape,
@@ -236,7 +244,7 @@ fun AppThemePreviewItem(
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .alpha(0.6f)
-                            .height(17.dp)
+                            .height(12.dp)
                             .weight(1f)
                             .background(
                                 color = MaterialTheme.colorScheme.onSurface,

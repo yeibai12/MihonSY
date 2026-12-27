@@ -1,32 +1,38 @@
 package tachiyomi.presentation.core.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEach
 import dev.icerock.moko.resources.StringResource
-import tachiyomi.presentation.core.components.ActionButton
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.secondaryItemAlpha
-import kotlin.random.Random
 
 data class EmptyScreenAction(
     val stringRes: StringResource,
@@ -39,11 +45,13 @@ fun EmptyScreen(
     stringRes: StringResource,
     modifier: Modifier = Modifier,
     actions: List<EmptyScreenAction>? = null,
+    icon: ImageVector = Icons.Outlined.SearchOff,
 ) {
     EmptyScreen(
         message = stringResource(stringRes),
         modifier = modifier,
         actions = actions,
+        icon = icon,
     )
 }
 
@@ -52,67 +60,69 @@ fun EmptyScreen(
     message: String,
     modifier: Modifier = Modifier,
     actions: List<EmptyScreenAction>? = null,
+    icon: ImageVector = Icons.Outlined.SearchOff,
 ) {
-    val face = remember { getRandomErrorFace() }
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Text(
-                text = face,
-                modifier = Modifier.secondaryItemAlpha(),
-                style = MaterialTheme.typography.displayMedium,
+        val entry = remember { Animatable(0f) }
+        val motion = MaterialTheme.motionScheme
+        LaunchedEffect(entry) { entry.animateTo(1f, motion.defaultSpatialSpec()) }
+        Box(
+            modifier = Modifier.size(124.dp).graphicsLayer {
+                scaleX = 0.75f + entry.value * 0.25f
+                scaleY = scaleX
+                rotationZ = (1f - entry.value) * -15f
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            val colors = MaterialTheme.colorScheme
+            Box(
+                modifier = Modifier
+                    .size(108.dp)
+                    .rotate(-10f)
+                    .background(colors.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(52.dp), tint = colors.onPrimaryContainer)
+            }
+            Box(
+                Modifier.align(Alignment.TopEnd)
+                    .size(30.dp)
+                    .background(colors.tertiary, MaterialShapes.Sunny.toShape()),
+            )
+            Box(
+                Modifier.align(Alignment.BottomStart)
+                    .size(18.dp)
+                    .background(colors.secondary, MaterialShapes.Diamond.toShape()),
             )
         }
-
         Text(
             text = message,
-            modifier = Modifier
-                .paddingFromBaseline(top = 24.dp)
-                .secondaryItemAlpha(),
-            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.widthIn(max = 420.dp).padding(top = 20.dp, bottom = 16.dp),
+            style = if (message.length > 50) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
-
-        if (!actions.isNullOrEmpty()) {
-            Row(
-                modifier = Modifier
-                    .padding(top = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                actions.fastForEach {
-                    ActionButton(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(it.stringRes),
-                        icon = it.icon,
-                        onClick = it.onClick,
-                    )
+        actions?.forEachIndexed { index, action ->
+            if (index == 0) {
+                Button(onClick = action.onClick, shapes = ButtonDefaults.shapes()) {
+                    ActionLabel(action)
                 }
+            } else {
+                TextButton(onClick = action.onClick) { ActionLabel(action) }
             }
         }
     }
 }
 
-private val ErrorFaces = listOf(
-    "(･o･;)",
-    "Σ(ಠ_ಠ)",
-    "ಥ_ಥ",
-    "(˘･_･˘)",
-    "(；￣Д￣)",
-    "(･Д･。",
-    "(╬ಠ益ಠ)",
-    "(╥﹏╥)",
-    "(⋟﹏⋞)",
-    "Ò︵Ó",
-    " ˙ᯅ˙)",
-    "(¬_¬)",
-)
-
-private fun getRandomErrorFace(): String {
-    return ErrorFaces[Random.nextInt(ErrorFaces.size)]
+@Composable
+private fun ActionLabel(action: EmptyScreenAction) {
+    Icon(action.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+    Text(stringResource(action.stringRes), modifier = Modifier.padding(start = 8.dp), textAlign = TextAlign.Center)
 }

@@ -36,7 +36,8 @@ fun LibraryContent(
     showPageTabs: Boolean,
     onChangeCurrentPage: (Int) -> Unit,
     onClickManga: (Long) -> Unit,
-    onContinueReadingClicked: ((LibraryManga) -> Unit)?,
+    onContinueReadingClicked: (LibraryManga) -> Unit,
+    showContinueButton: Boolean,
     onToggleSelection: (Category, LibraryManga) -> Unit,
     onToggleRangeSelection: (Category, LibraryManga) -> Unit,
     onRefresh: () -> Boolean,
@@ -119,7 +120,8 @@ fun LibraryContent(
                     }
                 },
                 onLongClickManga = onToggleRangeSelection,
-                onClickContinueReading = onContinueReadingClicked,
+                onClickContinueReading = onContinueReadingClicked.takeIf { showContinueButton && selection.isEmpty() },
+                onOpenFeatured = onContinueReadingClicked,
             )
         }
 

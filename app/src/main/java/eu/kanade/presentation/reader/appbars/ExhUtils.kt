@@ -1,7 +1,6 @@
 package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -46,7 +46,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun ExhUtils(
     isVisible: Boolean,
     onSetExhUtilsVisibility: (Boolean) -> Unit,
-    backgroundColor: Color,
     isAutoScroll: Boolean,
     isAutoScrollEnabled: Boolean,
     onToggleAutoscroll: (Boolean) -> Unit,
@@ -61,8 +60,7 @@ fun ExhUtils(
 ) {
     Column(
         modifier
-            .fillMaxWidth()
-            .background(backgroundColor),
+            .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AnimatedVisibility(visible = isVisible) {
@@ -233,7 +231,9 @@ fun ExhUtils(
                 } else {
                     Icons.Outlined.KeyboardArrowDown
                 },
-                contentDescription = null,
+                contentDescription = stringResource(
+                    if (isVisible) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
+                ),
             )
         }
     }
@@ -246,7 +246,6 @@ private fun ExhUtilsPreview() {
         ExhUtils(
             isVisible = true,
             onSetExhUtilsVisibility = {},
-            backgroundColor = Color.Black,
             isAutoScroll = true,
             isAutoScrollEnabled = true,
             onToggleAutoscroll = {},

@@ -6,11 +6,21 @@
 
 **A manga reader based on [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), focused on image enhancement, an enhanced webtoon experience and multi-device sync**
 
-Package `eu.kanade.mihonsy` ｜ Version 1.2.1 (11) ｜ Android 8.0+
+Package `eu.kanade.mihonsy` ｜ Version 1.5.0 (14) ｜ Android 8.0+
 
 [English](./README.en.md) | [中文](./README.md)
 
 </div>
+
+[Download the signed APK](https://github.com/yeibai12/MihonSY/releases/latest) · [What's new](./CHANGELOG.en.md)
+
+![MihonSY library, series, reader and tools on MuMu](.github/readme-images/expressive-1.5.webp)
+
+## Material 3 Expressive
+
+Choose **Compact grid** with **automatic columns** to swipe through recent titles. Tap a cover to see chapter progress or use Resume to jump back into the reader. Fixed column counts and other display modes are still available.
+
+Most modern Android phones use the **arm64-v8a** APK. Use **universal** for other architectures. This fork has its own signing key. Export and verify a backup before switching from a differently signed build with the same package name.
 
 ---
 
@@ -76,7 +86,7 @@ MihonSY is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY). It
 
 ## ⚠️ Notes
 
-- The built-in updater checks the `ruzhe85/MihonSY` Releases (at most once per 3 days, auto-skips pre-releases).
+- The built-in updater checks the `yeibai12/MihonSY` Releases (at most once per 3 days, auto-skips pre-releases).
 - Multi-device sync: **only WebDAV** has the three real-time light channels for progress / history / bookmarks; Google Drive and SyncYomi only do full syncs.
 - Different package name from official TachiyomiSY, so they can coexist — but **keep their data separate** when backing up/restoring.
 - For personal learning and use only; respect manga copyright.
@@ -88,3 +98,4 @@ MihonSY is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY). It
 - [TachiyomiSY (jobobby04)](https://github.com/jobobby04/TachiyomiSY)
 - [Mihon](https://github.com/mihonapp/mihon)
 - [mihon_img_upscale (HaoweiLi97)](https://github.com/HaoweiLi97/mihon_img_upscale)
+- Visual and motion references include [Yomi](https://github.com/NikhilKain/yomi) and [DropSauce](https://github.com/HuzaifaKhalid1311/DropSauce).

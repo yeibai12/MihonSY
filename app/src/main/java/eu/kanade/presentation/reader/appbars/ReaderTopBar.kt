@@ -1,17 +1,20 @@
 package eu.kanade.presentation.reader.appbars
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
@@ -42,7 +45,10 @@ fun ReaderTopBar(
             // SY --> Komiho: 单击=当前页加/取消书签；长按=打开书签列表。
             Box(
                 modifier = Modifier
+                    .padding(end = 8.dp)
                     .size(48.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(if (bookmarked) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                     .combinedClickable(
                         onClick = onToggleBookmarked,
                         onLongClick = onOpenBookmarks,
@@ -55,7 +61,7 @@ fun ReaderTopBar(
                         if (bookmarked) MR.strings.action_remove_bookmark else MR.strings.action_bookmark,
                     ),
                     // 已加书签时用主题色高亮，避免和未加状态时视觉上分不开
-                    tint = if (bookmarked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                    tint = if (bookmarked) MaterialTheme.colorScheme.onPrimaryContainer else LocalContentColor.current,
                 )
             }
             // SY <--

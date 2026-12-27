@@ -42,7 +42,7 @@ fun ChapterHeader(
                 pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount)
             },
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = MaterialTheme.colorScheme.primary,
         )
 
         MissingChaptersWarning(missingChapterCount)

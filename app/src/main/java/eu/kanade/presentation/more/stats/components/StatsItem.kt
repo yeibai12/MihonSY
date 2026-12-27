@@ -1,10 +1,12 @@
 package eu.kanade.presentation.more.stats.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 
@@ -28,7 +31,7 @@ fun RowScope.StatsOverviewItem(
         title = title,
         titleStyle = MaterialTheme.typography.titleLarge,
         subtitle = subtitle,
-        subtitleStyle = MaterialTheme.typography.bodyMedium,
+        subtitleStyle = MaterialTheme.typography.titleMedium,
         icon = icon,
     )
 }
@@ -40,7 +43,7 @@ fun RowScope.StatsItem(
 ) {
     BaseStatsItem(
         title = title,
-        titleStyle = MaterialTheme.typography.bodyMedium,
+        titleStyle = MaterialTheme.typography.titleMedium,
         subtitle = subtitle,
         subtitleStyle = MaterialTheme.typography.labelSmall,
     )
@@ -82,7 +85,10 @@ private fun RowScope.BaseStatsItem(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium)
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }

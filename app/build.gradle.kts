@@ -29,8 +29,8 @@ android {
     defaultConfig {
         applicationId = "eu.kanade.mihonsy"
 
-        versionCode = 13
-        versionName = "1.4.0"
+        versionCode = 14
+        versionName = "1.5.0"
 
         buildConfigField("String", "UPSTREAM_VERSION", """"0.20.1"""")
 
@@ -44,10 +44,10 @@ android {
 
     signingConfigs {
         create("mihonsy") {
-            storeFile = file("../keystore/mihonmod.jks")
-            storePassword = System.getenv("MIHONSY_STORE_PASSWORD") ?: "mihonmod123"
+            storeFile = file(System.getenv("MIHONSY_KEYSTORE") ?: "../keystore/mihonmod.jks")
+            storePassword = System.getenv("MIHONSY_STORE_PASSWORD")
             keyAlias = "mihonmod"
-            keyPassword = System.getenv("MIHONSY_KEY_PASSWORD") ?: "mihonmod123"
+            keyPassword = System.getenv("MIHONSY_KEY_PASSWORD")
         }
     }
 
@@ -74,7 +74,7 @@ android {
             isMinifyEnabled = shrink
             isShrinkResources = shrink
             isProfileable = true
-            signingConfig = signingConfigs.getByName("mihonsy")
+            signingConfig = signingConfigs.getByName("mihonsy").takeIf { it.storeFile?.isFile == true }
             setProguardFiles(listOf(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"))
 
             buildConfigField("String", "BUILD_TIME", "\"${getBuildTime(useLatestCommitTime = true)}\"")

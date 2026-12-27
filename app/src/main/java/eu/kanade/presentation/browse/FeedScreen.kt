@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -74,6 +76,7 @@ fun FeedScreen(
         state.isLoading -> LoadingScreen()
         state.isEmpty -> EmptyScreen(
             SYMR.strings.feed_tab_empty,
+            icon = Icons.Outlined.RssFeed,
             modifier = Modifier.padding(contentPadding),
         )
         else -> {

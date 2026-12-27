@@ -5,14 +5,17 @@
     android:id="@+id/container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="?android:attr/colorBackground"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginBottom="4dp"
+    app:cardCornerRadius="20dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
     app:cardElevation="0dp"
     app:cardForegroundColor="@color/draggable_card_foreground">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingVertical="4dp">
+        android:paddingVertical="10dp">
 
         <ImageView
             android:id="@+id/reorder"
@@ -37,7 +40,7 @@
             android:layout_toEndOf="@id/reorder"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
             app:layout_constraintEnd_toStartOf="@+id/download_progress_text"
             app:layout_constraintStart_toEndOf="@+id/reorder"
             app:layout_constraintTop_toTopOf="parent"
@@ -60,6 +63,9 @@
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/download_progress"
+            app:trackThickness="6dp"
+            app:trackCornerRadius="3dp"
+            app:trackColor="?attr/colorSurfaceContainerHighest"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

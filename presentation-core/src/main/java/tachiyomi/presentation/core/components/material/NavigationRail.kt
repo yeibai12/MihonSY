@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.contentColorFor
@@ -28,7 +30,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun NavigationRail(
     modifier: Modifier = Modifier,
-    containerColor: Color = NavigationRailDefaults.ContainerColor,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     contentColor: Color = contentColorFor(containerColor),
     header: @Composable (ColumnScope.() -> Unit)? = null,
     windowInsets: WindowInsets = NavigationRailDefaults.windowInsets,
@@ -37,15 +39,15 @@ fun NavigationRail(
     androidx.compose.material3.Surface(
         color = containerColor,
         contentColor = contentColor,
-        modifier = modifier,
-        tonalElevation = 3.dp,
+        modifier = modifier.windowInsetsPadding(windowInsets).padding(8.dp),
+        shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(
             Modifier
                 .fillMaxHeight()
-                .windowInsetsPadding(windowInsets)
                 .widthIn(min = 80.dp)
                 .padding(vertical = MaterialTheme.padding.extraSmall)
+                .verticalScroll(rememberScrollState())
                 .selectableGroup(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(

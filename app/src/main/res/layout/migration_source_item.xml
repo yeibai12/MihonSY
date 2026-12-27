@@ -4,7 +4,10 @@
     android:id="@+id/container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="?android:attr/colorBackground"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginBottom="4dp"
+    app:cardCornerRadius="20dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
     app:cardElevation="0dp"
     app:cardForegroundColor="@color/draggable_card_foreground">
     <androidx.constraintlayout.widget.ConstraintLayout

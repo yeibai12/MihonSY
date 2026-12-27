@@ -6,11 +6,21 @@
 
 **基于 TachiyomiSY 的漫画阅读器，主打图像增强、条漫阅读增强与多设备同步**
 
-包名 `eu.kanade.mihonsy` ｜ 版本 1.2.1 (11) ｜ Android 8.0+
+包名 `eu.kanade.mihonsy` ｜ 版本 1.5.0 (14) ｜ Android 8.0+
 
 [中文](./README.md) | [English](./README.en.md)
 
 </div>
+
+[下载签名安装包](https://github.com/yeibai12/MihonSY/releases/latest) · [查看更新记录](./CHANGELOG.md)
+
+![MuMu 上的 MihonSY 书架、漫画详情、阅读器和更多页面](.github/readme-images/expressive-1.5.webp)
+
+## Material 3 Expressive
+
+在书架选择**紧凑网格**，把列数设为**自动**，即可横滑查看最近阅读的作品。轻点封面查看已读章节，点「继续」可直接回到阅读器。也可使用固定列数或其他显示模式。
+
+多数现代 Android 手机可下载 **arm64-v8a** 版，其他架构可选 **universal 通用版**。本分支使用独立签名。如果已经安装其他签名的同包名版本，请先导出并确认备份可用，再迁移数据。
 
 ---
 
@@ -81,7 +91,7 @@ MihonSY 是 [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) 的一个分
 
 ## ⚠️ 注意事项
 
-- 内置更新检查会访问 `ruzhe85/MihonSY` 的 Releases（最多每 3 天一次，自动忽略 pre-release）。
+- 内置更新检查会访问 `yeibai12/MihonSY` 的 Releases（最多每 3 天一次，自动忽略 pre-release）。
 - 多设备同步：**只有 WebDAV** 带进度 / 历史 / 书签三条实时小通道；Google Drive 与 SyncYomi 仅做全量同步。
 - 与官方 TachiyomiSY 包名不同，可共存，但**备份/恢复时注意区分数据**。
 - 仅个人学习使用，请遵守所读漫画的版权。
@@ -92,4 +102,5 @@ MihonSY 是 [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) 的一个分
 
 - [TachiyomiSY (jobobby04)](https://github.com/jobobby04/TachiyomiSY)
 - [Mihon](https://github.com/mihonapp/mihon)
-- [mihon_img_upscale (HaoweiLi97)](https://github.com/HaoweiLi97/mihon_img_upscale) 
+- [mihon_img_upscale (HaoweiLi97)](https://github.com/HaoweiLi97/mihon_img_upscale)
+- 界面与动效设计参考了 [Yomi](https://github.com/NikhilKain/yomi) 和 [DropSauce](https://github.com/HuzaifaKhalid1311/DropSauce)。
